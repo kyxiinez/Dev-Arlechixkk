@@ -140,7 +140,7 @@
       title: 'Hello, Guys.',
       text: "I'm a developer who bridges creative visual design with solid software engineering. I like building things that live on the web \u2014 clean interfaces backed by logic that actually holds up.",
       image: 'images/Miles.jpg',
-      imageAlt: 'Kai at work',
+      imageAlt: 'Dev-Arl',
       details: [
         { label: 'File type:', value: 'Markdown Document' },
         { label: 'Role:', value: 'Full-Stack Developer & UI/UX Designer' },
@@ -150,7 +150,7 @@
     location: {
       fileName: 'location.md',
       title: 'Geographic Node.',
-      text: 'Operating locally from Cebu City, with full availability for remote collaboration across timezones, globally.',
+      text: 'Operating locally from Kudus City, with full availability for remote collaboration across timezones, globally.',
       image: 'images/Mylocation.jpg',
       imageAlt: 'Location map',
       details: [
@@ -206,7 +206,7 @@
      --------------------------------------------------------- */
   var PROJECTS = [
     {
-      title: 'E-Commerce Platform',
+      title: 'News for a School Assignment',
       url: 'https://kyxiinez.github.io/berita.menarik/',
       image: 'images/ss berita menarik.png',
       description: 'Small web articles for school assignments',
@@ -214,12 +214,12 @@
       techStack: ['HTML', 'CSS3', 'JavaScript', ' - ', ' - ']
     },
     {
-      title: 'Web Application',
-      url: '',
-      image: 'images/project-webapp.jpg',
-      description: 'Student Records Management System',
-      longDescription: 'A streamlined web application that tracks and organizes student records, grades, and attendance efficiently, with role-based access controls.',
-      techStack: ['Next.js', 'CSS', 'Bootstrap', 'Supabase', 'PostgreSQL']
+      title: 'Foto kita Blur',
+      url: 'https://kyxiinez.github.io/ftt/',
+      image: 'images/Foto-blur.png',
+      description: 'Website for making photos in a cool style',
+      longDescription: 'A casual website I built just for fun, inspired by trends like the "blurry photo" craze.',
+      techStack: ['HTML', 'CSS', 'Java Script', '-', '-']
     },
     {
       title: 'Rental Platform',
@@ -240,21 +240,23 @@
     var tags = p.techStack.map(function (t) {
       return '<span class="tag-chip">' + t + '</span>';
     }).join('');
+
     var projectImage = p.url
-      ? '<a href="' + p.url + '" target="_blank" rel="noreferrer">'
+      ? '<a href="' + p.url + '" target="_blank" rel="noreferrer" class="project-card__image-link">'
         + '<img src="' + p.image + '" alt="' + p.title + '" />'
         + '</a>'
-      : '<img src="' + p.image + '" alt="' + p.title + '" />';
+      : '<div class="project-card__image-link"><img src="' + p.image + '" alt="' + p.title + '" /></div>';
+
     var visitAction = p.url
-      ? '<a href="' + p.url + '" target="_blank" rel="noreferrer" class="btn btn--solid">Visit Site'
+      ? '<a href="' + p.url + '" target="_blank" rel="noreferrer" class="btn btn--solid visit-site">Visit Site'
         + '<svg viewBox="0 0 24 24" class="icon"><path d="M7 7h10v10M7 17L17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         + '</a>'
-      : '<button class="btn btn--solid" type="button" disabled>Visit Site'
+      : '<button class="btn btn--solid visit-site" type="button" disabled>Visit Site'
         + '<svg viewBox="0 0 24 24" class="icon"><path d="M7 7h10v10M7 17L17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         + '</button>';
 
     return (
-      '<div class="project-card reveal' + (index === 0 ? ' is-selected' : '') + '">' +
+      '<div class="project-card reveal' + (index === 0 ? ' is-selected' : '') + '" data-index="' + index + '">' +
       '<div class="project-card__image">' +
       '<span class="project-card__tag">' + p.title + '</span>' +
       projectImage +
@@ -264,7 +266,7 @@
       '<p class="project-card__desc">' + p.longDescription + '</p>' +
       '<div class="tag-list">' + tags + '</div>' +
       '<div class="project-card__actions">' +
-      '<button class="btn btn--outline">View Details</button>' +
+      '<button class="btn btn--outline view-details" type="button">View Details</button>' +
       visitAction +
       '</div>' +
       '</div>' +
@@ -331,6 +333,12 @@
   };
 
   projectGrid.addEventListener('pointerdown', function (event) {
+    // If the press starts on a button/link (Visit Site, View Details, etc.),
+    // skip drag capture entirely so the click/tap reaches it normally.
+    if (event.target.closest('a, button')) {
+      dragState.active = false;
+      return;
+    }
     dragState.active = true;
     dragState.startX = event.clientX;
     dragState.lastX = event.clientX;
@@ -369,7 +377,70 @@
     dragState.active = false;
   });
 
+  var projectModalOverlay = document.getElementById('projectModalOverlay');
+  var projectModalImage = document.getElementById('projectModalImage');
+  var projectModalEyebrow = document.getElementById('projectModalEyebrow');
+  var projectModalTitle = document.getElementById('projectModalTitle');
+  var projectModalSummary = document.getElementById('projectModalSummary');
+  var projectModalTags = document.getElementById('projectModalTags');
+  var projectModalCta = document.getElementById('projectModalCta');
+  var projectModalClose = document.getElementById('projectModalClose');
+
+  function openProjectModal(index) {
+    var project = PROJECTS[index];
+    if (!project) return;
+
+    projectModalEyebrow.textContent = 'Project ' + String(index + 1).padStart(2, '0');
+    projectModalTitle.textContent = project.title;
+    projectModalSummary.textContent = project.longDescription;
+    projectModalImage.src = project.image;
+    projectModalImage.alt = project.title;
+    projectModalTags.innerHTML = project.techStack.map(function (tag) {
+      return '<span class="tag-chip">' + tag + '</span>';
+    }).join('');
+
+    if (project.url) {
+      projectModalCta.href = project.url;
+      projectModalCta.removeAttribute('aria-disabled');
+      projectModalCta.setAttribute('target', '_blank');
+      projectModalCta.setAttribute('rel', 'noreferrer');
+      projectModalCta.style.pointerEvents = 'auto';
+      projectModalCta.style.opacity = '1';
+    } else {
+      projectModalCta.removeAttribute('href');
+      projectModalCta.setAttribute('aria-disabled', 'true');
+      projectModalCta.style.pointerEvents = 'none';
+      projectModalCta.style.opacity = '0.6';
+    }
+
+    projectModalOverlay.classList.add('is-open');
+  }
+
+  function closeProjectModal() {
+    projectModalOverlay.classList.remove('is-open');
+  }
+
   projectGrid.addEventListener('click', function (event) {
+    var viewDetailsBtn = event.target.closest('.view-details');
+    if (viewDetailsBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      var card = viewDetailsBtn.closest('.project-card');
+      var index = Number(card ? card.dataset.index : 0);
+      openProjectModal(index);
+      return;
+    }
+
+    var visitBtn = event.target.closest('.visit-site');
+    if (visitBtn) {
+      if (visitBtn.hasAttribute('disabled')) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      event.stopPropagation();
+    }
+
     var card = event.target.closest('.project-card');
     if (!card) return;
 
@@ -389,6 +460,14 @@
         });
       }
     });
+  });
+
+  projectModalClose.addEventListener('click', closeProjectModal);
+  projectModalOverlay.addEventListener('click', function (event) {
+    if (event.target === projectModalOverlay) closeProjectModal();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && projectModalOverlay.classList.contains('is-open')) closeProjectModal();
   });
 
   document.querySelectorAll('#projectGrid .reveal').forEach(function (el) {

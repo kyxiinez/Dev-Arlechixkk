@@ -20,7 +20,7 @@
 
   var projects = [
     {
-      title: 'E-Commerce Platform',
+      title: 'News for a School Assignment',
       image: 'images/ss berita menarik.png',
       description: 'Small web articles for school assignments',
       longDescription: 'An article website built for a school assignment and focused on a simple, readable publishing experience.',
@@ -28,12 +28,12 @@
       url: 'https://kyxiinez.github.io/berita.menarik/'
     },
     {
-      title: 'Web Application',
-      image: 'images/project-webapp.jpg',
-      description: 'Student Records Management System',
-      longDescription: 'A streamlined web application that tracks and organizes student records, grades, and attendance efficiently.',
-      techStack: ['Next.js', 'CSS', 'Supabase', 'PostgreSQL'],
-      url: ''
+      title: 'Foto kita Blur',
+      image: 'images/Foto-blur.png',
+      description: 'Website for making photos in a cool style',
+      longDescription: 'A casual website I built just for fun, inspired by trends like the "blurry photo" craze.',
+      techStack: ['HTML', 'CSS', 'JavaScript', '-', '-'],
+      url: 'https://kyxiinez.github.io/ftt/'
     },
     {
       title: 'Rental Platform',
